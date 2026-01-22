@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>BetAmigos - Real Time</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --bg: #0b0e14; --card: #161b22; --accent: #22c55e; }
+        body { background: var(--bg); color: white; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; margin: 0; }
+        
+        .app-container { min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* Ajuste do Widget para não bugar o scroll */
+        .widget-area { 
+            flex: 1; 
+            padding-bottom: 80px; 
+            background: #f0f2f5; /* Cor clara para destacar o widget que costuma ser branco */
+            min-height: 800px;
+        }
+
+        .nav-bottom { 
+            height: 70px; background: #161b22; border-top: 1px solid #30363d; 
+            position: fixed; bottom: 0; width: 100%; display: flex; z-index: 1000;
+        }
+        .nav-btn { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: #8b949e; font-size: 11px; }
+        .nav-btn.active { color: #22c55e; }
+
+        /* Painel de Perfil Estilo Google */
+        .profile-panel { 
+            position: fixed; inset: 0; background: #0b0e14; z-index: 2000; 
+            transform: translateX(100%); transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .profile-panel.active { transform: translateX(0); }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <header class="h-14 flex items-center justify-between px-4 bg-[#161b22] border-b border-[#30363d] sticky top-0 z-[1100]">
+            <div class="flex items-center gap-2">
+                <i class="fa fa-bars text-gray-400"></i>
+                <span class="font-bold text-lg tracking-tight">Bet<span class="text-green-500">Amigos</span></span>
+            </div>
+            <div class="flex items-center gap-4">
+                <div class="text-right">
+                    <p class="text-[10px] text-gray-400 uppercase font-bold">Saldo</p>
+                    <p class="text-green-500 font-black leading-none">R$ <span id="saldo-topo">50.00</span></p>
+                </div>
+                <img id="my-photo" onclick="toggleProfile(true)" src="https://www.w3schools.com/howto/img_avatar.png" class="w-8 h-8 rounded-full border border-gray-600 cursor-pointer object-cover">
+            </div>
+        </header>
+
+        <div class="widget-area">
+            <div id="broadage-widget">
+                <iframe src="https://scorecenter.broadage.com/widgets/soccer/live-score?apiKey=free&language=pt" 
+                        width="100%" height="800" frameborder="0" scrolling="yes"></iframe>
+            </div>
+        </div>
+
+        <nav class="nav-bottom">
+            <button onclick="toggleProfile(false)" class="nav-btn active"><i class="fa fa-futbol text-xl"></i><span>Jogos</span></button>
+            <button onclick="fazerAposta()" class="nav-btn"><i class="fa fa-plus-circle text-xl"></i><span>Apostar</span></button>
+            <button onclick="toggleProfile(true)" class="nav-btn"><i class="fa fa-user text-xl"></i><span>Conta</span></button>
+        </nav>
+    </div>
+
+    <div id="profile-panel" class="profile-panel">
+        <header class="p-4 border-b border-[#30363d] flex items-center gap-4">
+            <button onclick="toggleProfile(false)" class="text-xl"><i class="fa fa-arrow-left"></i></button>
+            <span class="font-bold">Minha Conta Google</span>
+        </header>
+        
+        <div class="p-8 text-center">
+            <div class="relative w-28 h-28 mx-auto mb-6">
+                <img id="profile-big-photo" src="https://www.w3schools.com/howto/img_avatar.png" class="w-full h-full rounded-full border-4 border-green-500 object-cover">
+                <button onclick="changeAvatar()" class="absolute bottom-0 right-0 bg-green-500 p-2 rounded-full text-black"><i class="fa fa-pen"></i></button>
+            </div>
+            
+            <h3 class="text-xl font-bold mb-1">Usuário Premium</h3>
+            <p class="text-gray-500 text-sm mb-8">id: 99283-4412</p>
+
+            <div class="bg-[#161b22] p-6 rounded-2xl border border-[#30363d] text-left">
+                <div class="flex justify-between items-center mb-4">
+                    <span class="text-gray-400">Banca Atual</span>
+                    <span class="text-green-500 font-black text-xl">R$ <span class="saldo-span">50.00</span></span>
+                </div>
+                <button onclick="location.reload()" class="w-full bg-red-500/10 text-red-500 py-3 rounded-xl font-bold">Sair da Conta</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let saldo = 50.00;
+
+        function toggleProfile(active) {
+            document.getElementById('profile-panel').classList.toggle('active', active);
+        }
+
+        function changeAvatar() {
+            const url = prompt("Cole o link da sua foto (do Google ou Facebook):");
+            if(url && url.startsWith('http')) {
+                document.getElementById('my-photo').src = url;
+                document.getElementById('profile-big-photo').src = url;
+            }
+        }
+
+        function fazerAposta() {
+            const valor = prompt("Quanto deseja apostar no seu palpite atual? (R$)", "10");
+            if(valor && parseFloat(valor) <= saldo) {
+                saldo -= parseFloat(valor);
+                updateUI();
+                alert("Aposta registrada com sucesso! Boa sorte.");
+            } else {
+                alert("Saldo insuficiente ou valor inválido.");
+            }
+        }
+
+        function updateUI() {
+            document.getElementById('saldo-topo').innerText = saldo.toFixed(2);
+            document.querySelectorAll('.saldo-span').forEach(el => el.innerText = saldo.toFixed(2));
+        }
+    </script>
+</body>
+</html>
